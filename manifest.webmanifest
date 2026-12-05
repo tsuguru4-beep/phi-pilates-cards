@@ -1,0 +1,13 @@
+{
+  "name": "PHIピラティス 暗記カード",
+  "short_name": "PHIカード",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F5F3EF",
+  "theme_color": "#2F6F6A",
+  "lang": "ja",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

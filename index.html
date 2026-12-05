@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2F6F6A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PHIカード">
+<title>PHIピラティス 暗記カード</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body><style>
+:root{
+  --accent:#2F6F6A; --accent-2:#E3EFED; --bg:#F5F3EF; --card:#FFFFFF; --ink:#22302E; --sub:#6B7775;
+  --line:#E2DED7; --bad:#B4533C; --bad-2:#F6E3DD; --mid:#B58A2A; --mid-2:#F5EBD3; --good:#2F7A4B; --good-2:#DDEFE3;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;font-size:16px;line-height:1.6}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{max-width:640px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+header.top{position:sticky;top:0;z-index:5;background:var(--accent);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+header.top h1{font-size:17px;margin:0;font-weight:700;flex:1}
+header.top .back{background:none;border:0;color:#fff;font-size:15px;padding:4px 6px;cursor:pointer}
+main{flex:1;padding:16px 16px 96px}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav.tabs button{flex:1;max-width:213px;background:none;border:0;padding:10px 0 12px;font-size:13px;color:var(--sub);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tabs button .ic{font-size:20px;line-height:1}
+nav.tabs button.on{color:var(--accent);font-weight:700}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.panel h2{font-size:15px;margin:0 0 10px;color:var(--sub);font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--bg);border-radius:10px;padding:10px 8px;text-align:center}
+.stat b{display:block;font-size:24px;line-height:1.2}
+.stat span{font-size:12px;color:var(--sub)}
+.stat.due b{color:var(--bad)} .stat.learn b{color:var(--mid)} .stat.done b{color:var(--good)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer}
+.chip small{color:var(--sub);margin-left:4px}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip.on small{color:#D6E8E5}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;border-radius:8px;padding:8px 4px;font-size:14px;cursor:pointer;color:var(--sub)}
+.seg button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.hint{font-size:13px;color:var(--sub);margin:8px 0 0}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:700;cursor:pointer;background:var(--accent);color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+.btn.danger{background:#fff;color:var(--bad);border:1px solid var(--bad)}
+.btn.small{display:inline-block;width:auto;padding:8px 14px;font-size:14px}
+.row{display:flex;gap:8px;align-items:center}
+.row > *{flex:1}
+.mt{margin-top:10px}
+label.f{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
+input[type=text],input[type=search],textarea,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
+textarea{min-height:90px;resize:vertical}
+.empty{text-align:center;color:var(--sub);padding:28px 8px}
+.empty p{margin:6px 0}
+
+/* 学習画面 */
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:6px}
+.prog i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.progtxt{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);margin-bottom:12px}
+.flash{background:#fff;border:1px solid var(--line);border-radius:18px;min-height:52vh;padding:22px 20px;display:flex;flex-direction:column;cursor:pointer;user-select:none;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.flash .cat{font-size:12px;color:var(--accent);font-weight:700;letter-spacing:.04em}
+.flash .badge{float:right;font-size:11px;padding:2px 8px;border-radius:999px;background:var(--bg);color:var(--sub)}
+.flash .q{font-size:20px;font-weight:700;margin:14px 0 0;white-space:pre-wrap;word-break:break-word}
+.flash .sep{border:0;border-top:1px dashed var(--line);margin:18px 0}
+.flash .a{font-size:18px;white-space:pre-wrap;word-break:break-word}
+.flash .note{font-size:14px;color:var(--sub);margin-top:12px;white-space:pre-wrap;word-break:break-word;background:var(--bg);border-radius:10px;padding:10px 12px}
+.flash .tap{margin-top:auto;text-align:center;color:var(--sub);font-size:13px;padding-top:18px}
+.judge{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.judge button{border:0;border-radius:12px;padding:14px 4px 10px;font-size:16px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.3}
+.judge button small{font-size:11px;font-weight:400;opacity:.8}
+.judge .j0{background:var(--bad-2);color:var(--bad)}
+.judge .j1{background:var(--mid-2);color:var(--mid)}
+.judge .j2{background:var(--good-2);color:var(--good)}
+.reveal{margin-top:14px}
+
+/* カード一覧 */
+.list{list-style:none;margin:0;padding:0}
+.list li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;cursor:pointer}
+.list .lq{font-weight:700;white-space:pre-wrap;word-break:break-word}
+.list .la{font-size:14px;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list .meta{display:flex;gap:6px;align-items:center;margin-bottom:4px;font-size:12px}
+.tag{padding:1px 8px;border-radius:999px;background:var(--accent-2);color:var(--accent)}
+.lv{padding:1px 8px;border-radius:999px}
+.lv.n{background:var(--bg);color:var(--sub)} .lv.b{background:var(--bad-2);color:var(--bad)} .lv.m{background:var(--mid-2);color:var(--mid)} .lv.g{background:var(--good-2);color:var(--good)}
+.fab{position:fixed;right:max(16px,calc(50% - 304px));bottom:calc(78px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:30px;line-height:1;box-shadow:0 4px 12px rgba(0,0,0,.2);cursor:pointer;z-index:4}
+.resultlist{list-style:none;padding:0;margin:8px 0 0}
+.resultlist li{padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.resultlist li b{display:block}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(34,48,46,.92);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:20;max-width:90vw}
+pre.tmpl{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:12px;overflow:auto;margin:8px 0 0;white-space:pre}
+</style>
+
+<div class="app">
+  <header class="top"><button class="back" id="backBtn" hidden>‹ 戻る</button><h1 id="title">PHIピラティス 暗記カード</h1></header>
+  <main id="main"></main>
+  <nav class="tabs" id="tabs">
+    <button data-tab="study"><span class="ic">📖</span>学習</button>
+    <button data-tab="cards"><span class="ic">🗂</span>カード</button>
+    <button data-tab="data"><span class="ic">⚙️</span>データ</button>
+  </nav>
+</div>
+<input type="file" id="fileIn" accept=".csv,.tsv,.txt,.json,text/csv,text/plain,application/json" hidden>
+
+<script>
+(() => {
+"use strict";
+const KEY = "phi-cards-v1";
+const DAY = 86400000;
+// 「覚えた」を重ねるごとに次の出題までの日数が伸びる（段階0〜6）
+const INTERVALS = [0, 1, 3, 7, 14, 30, 60];
+const MASTERED = 4; // 段階4以上（＝2週間以上空けても覚えていた）を「定着」とみなす
+
+/* ---------- 保存 ---------- */
+function load(){
+  try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d && Array.isArray(d.cards)) return Object.assign({prog:{}, settings:{}}, d); }catch(e){}
+  return {cards:[], prog:{}, settings:{}};
+}
+let db = load();
+db.settings = Object.assign({cats:[], mode:"due", size:20}, db.settings);
+function save(){ localStorage.setItem(KEY, JSON.stringify(db)); }
+if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = s => document.querySelector(s);
+const main = $("#main");
+function toast(msg){ const t=document.createElement("div"); t.className="toast"; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(), 2200); }
+
+function prog(id){ return db.prog[id] || {box:0, due:0, right:0, wrong:0, seen:0}; }
+function level(id){
+  const p = prog(id);
+  if(!p.seen) return {k:"n", t:"未学習"};
+  if(p.box === 0) return {k:"b", t:"苦手"};
+  if(p.box < MASTERED) return {k:"m", t:"学習中"};
+  return {k:"g", t:"定着"};
+}
+function isDue(id, now){ const p = prog(id); return p.seen && p.due <= now; }
+function categories(){
+  const m = new Map();
+  for(const c of db.cards){ const k = c.cat || "未分類"; m.set(k, (m.get(k)||0)+1); }
+  return [...m.entries()];
+}
+function selectedCards(){
+  const sel = db.settings.cats.filter(c => categories().some(([k]) => k === c));
+  return sel.length ? db.cards.filter(c => sel.includes(c.cat || "未分類")) : db.cards.slice();
+}
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+/* ---------- 画面切替 ---------- */
+let tab = "study";
+let session = null;
+function setHeader(title, back){
+  $("#title").textContent = title;
+  $("#backBtn").hidden = !back;
+  $("#backBtn").onclick = back || null;
+}
+function go(t){
+  tab = t; session = null;
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
+  $("#tabs").hidden = false;
+  window.scrollTo(0,0);
+  ({study:renderHome, cards:renderCards, data:renderData})[t]();
+}
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => go(b.dataset.tab));
+
+/* ---------- 学習ホーム ---------- */
+function renderHome(){
+  setHeader("PHIピラティス 暗記カード");
+  if(!db.cards.length){
+    main.innerHTML = `<div class="panel empty"><p style="font-size:40px">🗂</p><p><b>まだカードがありません</b></p>
+      <p>「データ」タブから CSV を読み込むか、「カード」タブで1枚ずつ追加してください。</p>
+      <button class="btn mt" id="toData">カードを読み込む</button></div>`;
+    $("#toData").onclick = () => go("data");
+    return;
+  }
+  const now = Date.now();
+  const cards = selectedCards();
+  const due = cards.filter(c => isDue(c.id, now)).length;
+  const fresh = cards.filter(c => !prog(c.id).seen).length;
+  const weak = cards.filter(c => level(c.id).k === "b").length;
+  const done = cards.filter(c => level(c.id).k === "g").length;
+  const s = db.settings;
+  main.innerHTML = `
+    <div class="panel">
+      <h2>今日の状況${s.cats.length ? "（選択中の分野）" : ""}</h2>
+      <div class="stats">
+        <div class="stat due"><b>${due}</b><span>復習の時期</span></div>
+        <div class="stat learn"><b>${fresh}</b><span>未学習</span></div>
+        <div class="stat done"><b>${done}<small style="font-size:13px;color:var(--sub)">/${cards.length}</small></b><span>定着</span></div>
+      </div>
+      ${weak ? `<p class="hint">苦手なカード：${weak}枚</p>` : ""}
+    </div>
+    <div class="panel">
+      <h2>分野</h2>
+      <div class="chips" id="cats">
+        <button class="chip ${s.cats.length ? "" : "on"}" data-c="">すべて<small>${db.cards.length}</small></button>
+        ${categories().map(([k,n]) => `<button class="chip ${s.cats.includes(k) ? "on" : ""}" data-c="${esc(k)}">${esc(k)}<small>${n}</small></button>`).join("")}
+      </div>
+    </div>
+    <div class="panel">
+      <h2>出し方</h2>
+      <div class="seg" id="mode">
+        <button data-m="due" class="${s.mode==="due"?"on":""}">苦手・復習優先</button>
+        <button data-m="all" class="${s.mode==="all"?"on":""}">全部シャッフル</button>
+      </div>
+      <p class="hint" id="modeHint">${s.mode==="due"
+        ? "苦手なカード → 復習の時期が来たカード → 未学習のカード の順に出します。覚えたカードは間隔をあけて再び出ます。"
+        : "選んだ分野のカードを全部、ランダムな順で出します。試験直前の総ざらいに。"}</p>
+      <label class="f">1回の枚数</label>
+      <div class="seg" id="size">
+        ${[10,20,50,0].map(n => `<button data-n="${n}" class="${s.size===n?"on":""}">${n ? n+"枚" : "全部"}</button>`).join("")}
+      </div>
+    </div>
+    <button class="btn" id="start">学習をはじめる</button>
+    <p class="hint" id="startHint" style="text-align:center"></p>`;
+
+  $("#cats").onclick = e => {
+    const b = e.target.closest(".chip"); if(!b) return;
+    const c = b.dataset.c;
+    if(!c) s.cats = [];
+    else s.cats = s.cats.includes(c) ? s.cats.filter(x => x !== c) : [...s.cats, c];
+    save(); renderHome();
+  };
+  $("#mode").onclick = e => { const b = e.target.closest("button"); if(!b) return; s.mode = b.dataset.m; save(); renderHome(); };
+  $("#size").onclick = e => { const b = e.target.closest("button"); if(!b) return; s.size = +b.dataset.n; save(); renderHome(); };
+  const queue = buildQueue();
+  if(!queue.length){
+    $("#start").disabled = true;
+    $("#startHint").textContent = "今日の復習はすべて終わりました。「全部シャッフル」なら今すぐ解けます。";
+  } else {
+    $("#startHint").textContent = `${queue.length}枚を出題します`;
+  }
+  $("#start").onclick = () => startSession(queue);
+}
+
+function buildQueue(){
+  const now = Date.now();
+  const cards = selectedCards();
+  const lim = db.settings.size || Infinity;
+  if(db.settings.mode === "all") return shuffle(cards).slice(0, lim).map(c => c.id);
+  const weak = [], due = [], fresh = [];
+  for(const c of cards){
+    const p = prog(c.id);
+    if(!p.seen) fresh.push(c);
+    else if(p.due <= now) (p.box === 0 ? weak : due).push(c);
+  }
+  // 苦手：間違えた回数の多い順。復習：期限を過ぎてから長い順。未学習：登録順。
+  weak.sort((a,b) => prog(b.id).wrong - prog(a.id).wrong);
+  due.sort((a,b) => prog(a.id).due - prog(b.id).due);
+  return [...shuffle(weak), ...due, ...fresh].slice(0, lim).map(c => c.id);
+}
+
+/* ---------- 学習セッション ---------- */
+function startSession(queue){
+  session = {queue: queue.slice(), total: queue.length, done: 0, flipped: false, results: {}, again: new Set()};
+  $("#tabs").hidden = true;
+  renderCard();
+}
+function quitSession(){
+  if(session && session.done && !confirm("学習を中断しますか？（ここまでの記録は保存されています）")) return;
+  go("study");
+}
+function renderCard(){
+  setHeader("学習中", quitSession);
+  if(!session.queue.length) return renderResult();
+  const card = db.cards.find(c => c.id === session.queue[0]);
+  if(!card){ session.queue.shift(); return renderCard(); }
+  const lv = level(card.id);
+  const pct = Math.round(session.done / session.total * 100);
+  const f = session.flipped;
+  main.innerHTML = `
+    <div class="prog"><i style="width:${pct}%"></i></div>
+    <div class="progtxt"><span>${session.done} / ${session.total}</span><span>のこり ${session.queue.length}枚</span></div>
+    <div class="flash" id="flash">
+      <div><span class="cat">${esc(card.cat || "未分類")}</span><span class="badge">${session.again.has(card.id) ? "もう一度" : lv.t}</span></div>
+      <div class="q">${esc(card.q)}</div>
+      ${f ? `<hr class="sep"><div class="a">${esc(card.a)}</div>${card.note ? `<div class="note">${esc(card.note)}</div>` : ""}`
+          : `<div class="tap">タップして答えを見る</div>`}
+    </div>
+    ${f ? `<div class="judge">
+        <button class="j0" data-g="0">まだ<small>すぐもう一度</small></button>
+        <button class="j1" data-g="1">あやしい<small>明日また</small></button>
+        <button class="j2" data-g="2">覚えた<small>${nextLabel(card.id)}</small></button>
+      </div>` : `<button class="btn reveal" id="reveal">答えを見る</button>`}`;
+  const flip = () => { if(!session.flipped){ session.flipped = true; renderCard(); } };
+  $("#flash").onclick = flip;
+  if(!f) $("#reveal").onclick = flip;
+  else main.querySelector(".judge").onclick = e => { const b = e.target.closest("button"); if(b) grade(card.id, +b.dataset.g); };
+}
+function nextLabel(id){
+  const p = prog(id);
+  const box = session.again.has(id) ? 1 : Math.min(p.box + 1, INTERVALS.length - 1);
+  const d = INTERVALS[box];
+  return d >= 30 ? `${Math.round(d/30)}か月後` : `${d}日後`;
+}
+function grade(id, g){
+  const now = Date.now();
+  const p = Object.assign({}, prog(id));
+  p.seen++; p.last = now;
+  const again = session.again.has(id);
+  if(g === 0){
+    p.box = 0; p.due = now; p.wrong++;
+    session.again.add(id);
+    // 3〜5枚あとにもう一度出す
+    const q = session.queue; q.shift();
+    q.splice(Math.min(q.length, 3 + Math.floor(Math.random()*3)), 0, id);
+  } else {
+    if(g === 1){ p.box = Math.max(1, Math.min(p.box, 2)); }
+    else { p.box = again ? 1 : Math.min(p.box + 1, INTERVALS.length - 1); p.right++; }
+    p.due = startOfDay(now) + INTERVALS[g === 1 ? 1 : p.box] * DAY;
+    session.queue.shift();
+    session.done++;
+  }
+  if(!(id in session.results) || g === 0) session.results[id] = session.results[id] === 0 ? 0 : g;
+  db.prog[id] = p; save();
+  session.flipped = false;
+  renderCard();
+  window.scrollTo(0,0);
+}
+function startOfDay(t){ const d = new Date(t); d.setHours(4,0,0,0); return d.getTime(); } // 朝4時で日付が変わる扱い
+
+function renderResult(){
+  setHeader("おつかれさまでした", () => go("study"));
+  const r = session.results;
+  const ids = Object.keys(r);
+  const n = [0,1,2].map(g => ids.filter(id => r[id] === g).length);
+  const missed = ids.filter(id => r[id] !== 2).map(id => db.cards.find(c => c.id === id)).filter(Boolean);
+  main.innerHTML = `
+    <div class="panel">
+      <h2>今回の結果（${ids.length}枚）</h2>
+      <div class="stats">
+        <div class="stat due"><b>${n[0]}</b><span>まだ</span></div>
+        <div class="stat learn"><b>${n[1]}</b><span>あやしい</span></div>
+        <div class="stat done"><b>${n[2]}</b><span>一発で覚えた</span></div>
+      </div>
+    </div>
+    ${missed.length ? `<div class="panel"><h2>見直したいカード</h2><ul class="resultlist">
+      ${missed.map(c => `<li><b>${esc(c.q)}</b>${esc(c.a)}</li>`).join("")}</ul>
+      <button class="btn ghost mt" id="retry">この${missed.length}枚をもう一度</button></div>` : ""}
+    <button class="btn" id="home">ホームへ</button>`;
+  $("#home").onclick = () => go("study");
+  if(missed.length) $("#retry").onclick = () => startSession(shuffle(missed.map(c => c.id)));
+}
+
+/* ---------- カード一覧・編集 ---------- */
+let filter = {q:"", cat:"", lv:""};
+function renderCards(){
+  setHeader("カード一覧");
+  const cats = categories();
+  main.innerHTML = `
+    <input type="search" id="q" placeholder="キーワードで探す" value="${esc(filter.q)}">
+    <div class="row mt">
+      <select id="fc"><option value="">すべての分野</option>${cats.map(([k,n]) => `<option ${filter.cat===k?"selected":""} value="${esc(k)}">${esc(k)}（${n}）</option>`).join("")}</select>
+      <select id="fl"><option value="">すべての状態</option>${[["n","未学習"],["b","苦手"],["m","学習中"],["g","定着"]].map(([k,t]) => `<option ${filter.lv===k?"selected":""} value="${k}">${t}</option>`).join("")}</select>
+    </div>
+    <p class="hint" id="count"></p>
+    <ul class="list mt" id="list"></ul>
+    <button class="fab" id="add" aria-label="カードを追加">＋</button>`;
+  const draw = () => {
+    const kw = filter.q.trim().toLowerCase();
+    const hits = db.cards.filter(c =>
+      (!filter.cat || (c.cat || "未分類") === filter.cat) &&
+      (!filter.lv || level(c.id).k === filter.lv) &&
+      (!kw || [c.q, c.a, c.note, c.cat].join("\n").toLowerCase().includes(kw)));
+    $("#count").textContent = `${hits.length}枚`;
+    $("#list").innerHTML = hits.length ? hits.map(c => { const lv = level(c.id); return `
+      <li data-id="${c.id}"><div class="meta"><span class="tag">${esc(c.cat || "未分類")}</span><span class="lv ${lv.k}">${lv.t}</span></div>
+      <div class="lq">${esc(c.q)}</div><div class="la">${esc(c.a)}</div></li>`; }).join("")
+      : `<li class="empty" style="cursor:default">該当するカードがありません</li>`;
+  };
+  draw();
+  $("#q").oninput = e => { filter.q = e.target.value; draw(); };
+  $("#fc").onchange = e => { filter.cat = e.target.value; draw(); };
+  $("#fl").onchange = e => { filter.lv = e.target.value; draw(); };
+  $("#list").onclick = e => { const li = e.target.closest("li[data-id]"); if(li) renderEdit(li.dataset.id); };
+  $("#add").onclick = () => renderEdit(null);
+}
+function renderEdit(id){
+  const card = id ? db.cards.find(c => c.id === id) : {cat: filter.cat || "", q:"", a:"", note:""};
+  $("#tabs").hidden = true;
+  setHeader(id ? "カードを編集" : "カードを追加", () => go("cards"));
+  const p = id ? prog(id) : null;
+  main.innerHTML = `
+    <div class="panel">
+      <label class="f">分野</label>
+      <input type="text" id="ec" list="catlist" value="${esc(card.cat)}" placeholder="例：マット / 解剖学">
+      <datalist id="catlist">${categories().map(([k]) => `<option value="${esc(k)}">`).join("")}</datalist>
+      <label class="f">問題（表）</label>
+      <textarea id="eq">${esc(card.q)}</textarea>
+      <label class="f">答え（裏）</label>
+      <textarea id="ea">${esc(card.a)}</textarea>
+      <label class="f">補足（任意）</label>
+      <textarea id="en" style="min-height:60px">${esc(card.note)}</textarea>
+      ${p && p.seen ? `<p class="hint">これまで：正解 ${p.right}回 ／ まだ ${p.wrong}回 ／ 状態「${level(id).t}」</p>` : ""}
+    </div>
+    <button class="btn" id="save">保存</button>
+    ${id ? `<div class="row mt"><button class="btn ghost" id="reset">記録をリセット</button><button class="btn danger" id="del">削除</button></div>` : ""}`;
+  $("#save").onclick = () => {
+    const v = {cat: $("#ec").value.trim(), q: $("#eq").value.trim(), a: $("#ea").value.trim(), note: $("#en").value.trim()};
+    if(!v.q || !v.a){ toast("問題と答えを入力してください"); return; }
+    if(id) Object.assign(card, v); else db.cards.push(Object.assign({id: uid()}, v));
+    save(); toast("保存しました");
+    if(id) go("cards"); else renderEdit(null); // 追加は続けて入力できるように
+  };
+  if(id){
+    $("#del").onclick = () => { if(!confirm("このカードを削除しますか？")) return; db.cards = db.cards.filter(c => c.id !== id); delete db.prog[id]; save(); go("cards"); };
+    $("#reset").onclick = () => { if(!confirm("このカードの学習記録を消して「未学習」に戻しますか？")) return; delete db.prog[id]; save(); toast("リセットしました"); renderEdit(id); };
+  }
+}
+
+/* ---------- データ（読み込み・書き出し） ---------- */
+function renderData(){
+  setHeader("データ");
+  main.innerHTML = `
+    <div class="panel">
+      <h2>カードを読み込む（CSV）</h2>
+      <p class="hint" style="margin-top:0">1行1枚。列は「分野, 問題, 答え, 補足」の順です（補足はなくてもOK）。Excel・Googleスプレッドシートで作って CSV で保存したもの、またはコピーした表をそのまま貼り付けられます。</p>
+      <pre class="tmpl">分野,問題,答え,補足
+原則,〇〇の目的は？,△△,任意のメモ</pre>
+      <label class="f">読み込み方</label>
+      <div class="seg" id="imode"><button data-m="merge" class="on">追加・更新</button><button data-m="replace">全部入れ替え</button></div>
+      <p class="hint" id="imodeHint">同じ分野・同じ問題のカードは答えだけ更新し、学習記録は残します。</p>
+      <button class="btn mt" id="pick">ファイルを選ぶ</button>
+      <label class="f">または貼り付け</label>
+      <textarea id="paste" placeholder="ここに CSV や表を貼り付け"></textarea>
+      <button class="btn ghost mt" id="doPaste">貼り付けた内容を読み込む</button>
+    </div>
+    <div class="panel">
+      <h2>バックアップ</h2>
+      <p class="hint" style="margin-top:0">カードと学習記録はこの端末の中だけに保存されています。機種変更やブラウザのデータ削除に備えて、ときどきバックアップしてください。</p>
+      <div class="row mt"><button class="btn ghost" id="bk">バックアップを保存</button><button class="btn ghost" id="rs">バックアップから戻す</button></div>
+      <button class="btn ghost mt" id="csv">カードを CSV で書き出す</button>
+    </div>
+    <div class="panel">
+      <h2>リセット</h2>
+      <div class="row"><button class="btn danger" id="rp">学習記録だけ消す</button><button class="btn danger" id="ra">全部消す</button></div>
+      <p class="hint">登録カード：${db.cards.length}枚</p>
+    </div>`;
+  let imode = "merge";
+  $("#imode").onclick = e => {
+    const b = e.target.closest("button"); if(!b) return;
+    imode = b.dataset.m;
+    $("#imode").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    $("#imodeHint").textContent = imode === "merge"
+      ? "同じ分野・同じ問題のカードは答えだけ更新し、学習記録は残します。"
+      : "今あるカードと学習記録をすべて消してから読み込みます。";
+  };
+  const fileIn = $("#fileIn");
+  $("#pick").onclick = () => { fileIn.dataset.kind = "csv"; fileIn.value = ""; fileIn.click(); };
+  $("#rs").onclick = () => { fileIn.dataset.kind = "json"; fileIn.value = ""; fileIn.click(); };
+  fileIn.onchange = async () => {
+    const f = fileIn.files[0]; if(!f) return;
+    const text = await readText(f);
+    if(fileIn.dataset.kind === "json") restore(text); else importCSV(text, imode);
+  };
+  $("#doPaste").onclick = () => { const t = $("#paste").value; if(!t.trim()){ toast("貼り付けてください"); return; } importCSV(t, imode); };
+  $("#bk").onclick = () => download(`phi-cards-backup-${ymd()}.json`, JSON.stringify(db), "application/json");
+  $("#csv").onclick = () => download(`phi-cards-${ymd()}.csv`, "﻿" + toCSV(), "text/csv");
+  $("#rp").onclick = () => { if(confirm("すべてのカードの学習記録を消して「未学習」に戻しますか？")){ db.prog = {}; save(); toast("学習記録を消しました"); } };
+  $("#ra").onclick = () => { if(confirm("カードも学習記録もすべて消します。よろしいですか？") && confirm("本当に消しますか？（元に戻せません）")){ db = {cards:[], prog:{}, settings:{cats:[], mode:"due", size:20}}; save(); renderData(); toast("すべて消しました"); } };
+}
+async function readText(file){
+  const buf = await file.arrayBuffer();
+  let t = new TextDecoder("utf-8").decode(buf);
+  // Excel の CSV（Shift_JIS）で文字化けした場合は読み直す
+  if(t.includes("�")){ try{ t = new TextDecoder("shift_jis").decode(buf); }catch(e){} }
+  return t.replace(/^﻿/, "");
+}
+function parseTable(text){
+  text = text.replace(/\r\n?/g, "\n");
+  const first = text.split("\n").find(l => l.trim()) || "";
+  const delim = first.includes("\t") ? "\t" : ",";
+  const rows = []; let row = [], cell = "", q = false;
+  for(let i = 0; i < text.length; i++){
+    const ch = text[i];
+    if(q){
+      if(ch === '"'){ if(text[i+1] === '"'){ cell += '"'; i++; } else q = false; }
+      else cell += ch;
+    } else if(ch === '"' && cell === "") q = true;
+    else if(ch === delim){ row.push(cell); cell = ""; }
+    else if(ch === "\n"){ row.push(cell); rows.push(row); row = []; cell = ""; }
+    else cell += ch;
+  }
+  if(cell !== "" || row.length){ row.push(cell); rows.push(row); }
+  return rows.map(r => r.map(c => c.trim())).filter(r => r.some(c => c));
+}
+function importCSV(text, mode){
+  let rows = parseTable(text);
+  if(rows.length && /分野|カテゴリ|category/i.test(rows[0][0] || "") && /問題|question|表/i.test(rows[0][1] || "")) rows = rows.slice(1);
+  const bad = rows.filter(r => !r[1] || !r[2]).length;
+  rows = rows.filter(r => r[1] && r[2]);
+  if(!rows.length){ toast("読み込めるカードがありませんでした（列：分野, 問題, 答え）"); return; }
+  if(mode === "replace"){
+    if(!confirm(`今のカード${db.cards.length}枚と学習記録を消して、${rows.length}枚に入れ替えます。よろしいですか？`)) return;
+    db.cards = []; db.prog = {}; db.settings.cats = [];
+  }
+  let add = 0, upd = 0;
+  const index = new Map(db.cards.map(c => [(c.cat || "") + "\u0000" + c.q, c]));
+  for(const [cat, q, a, note] of rows){
+    const hit = index.get((cat || "") + "\u0000" + q);
+    if(hit){ if(hit.a !== a || (hit.note || "") !== (note || "")){ hit.a = a; hit.note = note || ""; upd++; } }
+    else { const c = {id: uid(), cat: cat || "", q, a, note: note || ""}; db.cards.push(c); index.set((cat || "") + "\u0000" + q, c); add++; }
+  }
+  save();
+  toast(`追加 ${add}枚・更新 ${upd}枚${bad ? `（空欄のある${bad}行はとばしました）` : ""}`);
+  renderData();
+}
+function restore(text){
+  try{
+    const d = JSON.parse(text);
+    if(!d || !Array.isArray(d.cards)) throw 0;
+    if(!confirm(`バックアップ（カード${d.cards.length}枚）で今のデータを置き換えます。よろしいですか？`)) return;
+    db = Object.assign({prog:{}}, d); db.settings = Object.assign({cats:[], mode:"due", size:20}, d.settings);
+    save(); toast("バックアップから戻しました"); renderData();
+  }catch(e){ toast("バックアップファイルを読み込めませんでした"); }
+}
+function toCSV(){
+  const q = s => /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  return ["分野,問題,答え,補足", ...db.cards.map(c => [c.cat, c.q, c.a, c.note || ""].map(v => q(v || "")).join(","))].join("\r\n");
+}
+function download(name, text, type){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], {type}));
+  a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function ymd(){ const d = new Date(); return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`; }
+
+/* ---------- キーボード（PC用）：スペース=めくる、1/2/3=判定 ---------- */
+document.addEventListener("keydown", e => {
+  if(!session || !session.queue.length || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if(!session.flipped && (e.key === " " || e.key === "Enter")){ e.preventDefault(); session.flipped = true; renderCard(); }
+  else if(session.flipped && ["1","2","3"].includes(e.key)) grade(session.queue[0], +e.key - 1);
+});
+
+go("study");
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+}
+</script>
+</body>
+</html>
